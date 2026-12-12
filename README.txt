@@ -1,5 +1,8 @@
-Code for "Who Pays for Congestion? Enforcement Rules and the Selection of Equilibria
-in Network-Constrained Cournot Electricity Markets"
+Code for "Who Pays for Congestion? Enforcement Rules and the Selection of Equilibria in Network-Constrained Cournot Electricity Markets". 
+
+*** The code consists of several Python files, which have been cleaned up, commented, and organized using AI. (Claude) ***
+*** This README file is also prepared helping AI (Claude)"
+
 
 Requirements: Python 3 with numpy, scipy, sympy, matplotlib, cvxpy (with the Clarabel solver) and numba.
     pip install numpy scipy sympy matplotlib cvxpy clarabel numba
