@@ -1,5 +1,5 @@
 """Check that points found by gne_ranges.py are GNE: no firm can gain by deviating within the shared line limits.
-Run:  python verify_gne.py     (after gne_ranges.py)
+Run:  python verify_gne.py     (after gne_ranges.py and gne_stage2.py)
 For each extreme point found, prints its outcomes and the largest gain any firm could get by deviating
 (a value near 0 means it is a GNE).
 """
@@ -16,7 +16,7 @@ def br_gain(Pv,Sv):
         g.append(pr.value-outcome(Pv,Sv)['prof'][f])
     return max(g)
 if __name__=='__main__':
-    for fn in sorted(glob.glob('gne_r1_prop_*.npy')):
+    for fn in sorted(glob.glob('gne_r1_prop_*.npy')+glob.glob('gne2_r1_prop_*.npy')):
         for m,side in zip(np.load(fn),('min','max')):
             M,Pv,Sv,o=evalM(m)
-            print(f"{fn[12:-4]:6s} {side}: W {o['W']:.1f} CS {o['CS']:.1f} p8 {o['p'][j8]:.2f} profits {o['prof'].round(1)}  largest gain from deviating {br_gain(Pv,Sv):.4f} $/h")
+            print(f"{fn[:-4]:22s} {side}: W {o['W']:.1f} CS {o['CS']:.1f} p8 {o['p'][j8]:.2f} profits {o['prof'].round(1)}  largest gain from deviating {br_gain(Pv,Sv):.4f} $/h")

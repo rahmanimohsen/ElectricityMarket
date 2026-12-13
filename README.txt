@@ -1,8 +1,5 @@
-Code for "Who Pays for Congestion? Enforcement Rules and the Selection of Equilibria in Network-Constrained Cournot Electricity Markets". 
-
-*** The code consists of several Python files, which have been cleaned up, commented, and organized using AI. (Claude) ***
-*** This README file is also prepared helping AI (Claude)"
-
+Code for "Who Pays for Congestion? Enforcement Rules and the Selection of Equilibria
+in Network-Constrained Cournot Electricity Markets"
 
 Requirements: Python 3 with numpy, scipy, sympy, matplotlib, cvxpy (with the Clarabel solver) and numba.
     pip install numpy scipy sympy matplotlib cvxpy clarabel numba
@@ -45,11 +42,19 @@ IEEE 30-bus case (Section VI)
     python robust_ve.py                          robustness: the VE                          seconds
     python penalty_sets.py                       overload-free equilibria at lambda*         15 min
 Long searches (Section VI-D, Table VI, Fig. 5, robustness ranges, negative prices)
-    QUICK=1 python gne_ranges.py                 ranges over the GNE set                     15 min (1-2 h without QUICK)
-    python verify_gne.py                         checks each extreme point is a GNE
-    RATE_SCALE=0.8 python gne_ranges.py W prof3  robustness ranges (also DEMAND=equal, RATE_SCALE=1.2)
-    NOPMIN=1 python gne_ranges.py W p8 prof1     allowing negative prices
-    QUICK=1 python fig_enforce.py                Fig. 5                                      ~1 h
+Each scenario is set by environment variables: none = base case; RATE_SCALE=0.8 = ratings 20% lower;
+DEMAND=equal = demand split equally; NOPMIN=1 = negative prices allowed. Run the same scenario through all three steps.
+    python gne_ranges.py                         stage 1: multi-start search, all outcomes   ~50 min on 2 cores*
+    python gne_stage2.py                         stage 2: restart from all stage-1 points    ~30 min*
+    python summary.py                            verified ranges (the numbers in the paper)  ~2 min
+    python gne_points.py                         Table VI: GNE A, B, C and their line prices (base case only)
+    python verify_gne.py                         gain from deviating at every base-case point
+    for c in 1.0 1.25 1.5 2.0 3.0; do for k in W prof2; do for s in -1 1; do python enforce_job.py $c $k $s; done; done; done
+    python fig_enforce.py                        Fig. 5 (after the base case and the loop above)
+  * Each outcome can run as its own job, e.g. python gne_ranges.py W, two at a time on two cores.
+    QUICK=1 python gne_ranges.py uses fewer starts (about 15 min); its ranges can be narrower.
+  Expected base case: welfare 63878-65293, consumer surplus 34534-38769, firm profits 3819-9454,
+  7316-11932, 8404-12223 $/h, bus-8 price 121.2-136.2 $/MWh.
 
 FILES
     case30.m        IEEE 30-bus network (MATPOWER)
@@ -60,10 +65,9 @@ FILES
 
 NOTES
 * Adaptive play uses seeds 0..39, so its results are identical on every run.
-* gne_ranges.py was rewritten in December 2026 after the original search code was lost. It finds
-  equilibria checked by verify_gne.py, but its ranges differ from the published ones: some are narrower,
-  and it finds a bus-8 price of 136.2 $/MWh and a firm-3 profit of 8664 $/h beyond the published ranges.
-  Local search only shows that a range is at least this wide.
+* gne_ranges.py and gne_stage2.py replace the original search code, which was lost. The ranges in the
+  revised paper (December 2026) are those printed by summary.py: only points where no firm can gain more
+  than 0.05 $/h by deviating are counted. Local search only shows that a range is at least this wide.
 * The experiment "without timescale separation" with best-responding firms (kappa <= 0.12 in the paper)
   is not included: its code was lost and could not be reconstructed exactly. The adaptive-play version
   (k500 / k1 above) is included and reproduces the paper.
